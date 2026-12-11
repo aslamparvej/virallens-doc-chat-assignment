@@ -1,16 +1,19 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data?: T;
 }
 
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  isVerified: boolean;
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
 }
 
 export async function apiRequest<T>(
@@ -26,10 +29,16 @@ export async function apiRequest<T>(
     },
   });
 
-  const result = await response.json();
+  const result = await response.json().catch(() => ({
+    success: false,
+    message: "Invalid server response",
+  }));
 
   if (!response.ok) {
-    throw new Error(result.message || "Something went wrong");
+    throw new ApiError(
+      result.message || "Something went wrong",
+      response.status,
+    );
   }
 
   return result;

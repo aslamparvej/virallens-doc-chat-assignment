@@ -3,10 +3,13 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { apiRequest, AuthUser } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
+import { useSearchParams } from "next/navigation";
 
 export default function LoginForm() {
   const router = useRouter();
+  const { login } = useAuth();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,16 +19,25 @@ export default function LoginForm() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
     setError("");
     setLoading(true);
 
     try {
-      await apiRequest<{ user: AuthUser }>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
+      await login(email, password);
 
-      router.replace("/dashboard");
+      const next = searchParams.get("next");
+
+      // Only allow safe internal application paths.
+      const redirectTo =
+        next &&
+        next.startsWith("/") &&
+        !next.startsWith("//") &&
+        !next.includes("\\")
+          ? next
+          : "/dashboard";
+
+      router.replace(redirectTo);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");

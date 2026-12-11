@@ -1,9 +1,4 @@
-
-import {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import { Request, Response, NextFunction } from "express";
 
 import jwt from "jsonwebtoken";
 import { Types } from "mongoose";
@@ -15,12 +10,8 @@ import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
 export const authenticate = asyncHandler(
-  async (
-    req: Request,
-    _res: Response,
-    next: NextFunction
-  ) => {
-    const token = req.cookies?.vl_token;
+  async (req: Request, _res: Response, next: NextFunction) => {
+    const token = req.cookies?.v1_token;
 
     if (!token) {
       throw new ApiError(401, "Authentication required");
@@ -55,5 +46,5 @@ export const authenticate = asyncHandler(
     };
 
     next();
-  }
+  },
 );

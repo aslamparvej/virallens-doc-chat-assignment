@@ -1,13 +1,13 @@
-
 "use client";
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { apiRequest, AuthUser } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function RegisterForm() {
   const router = useRouter();
+  const { register } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -34,23 +34,12 @@ export default function RegisterForm() {
     setLoading(true);
 
     try {
-      await apiRequest<{ user: AuthUser }>("/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-        }),
-      });
+      await register(name, email, password);
 
       router.replace("/dashboard");
       router.refresh();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Registration failed"
-      );
+      setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -73,7 +62,6 @@ export default function RegisterForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-
         <div>
           <label className="mb-2 block text-sm font-medium text-slate-700">
             Full name
@@ -185,8 +173,8 @@ export default function RegisterForm() {
       </p>
 
       <p className="mt-8 text-center text-xs leading-5 text-slate-400">
-        By creating an account, you agree to our Terms of Service
-        and Privacy Policy.
+        By creating an account, you agree to our Terms of Service and Privacy
+        Policy.
       </p>
     </div>
   );
