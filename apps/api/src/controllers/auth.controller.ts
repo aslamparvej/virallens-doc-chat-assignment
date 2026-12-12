@@ -15,7 +15,7 @@ const COOKIE_NAME = "v1_token";
 const cookieOptions = {
   httpOnly: true,
   secure: env.NODE_ENV === "production",
-  sameSite: "lax" as const,
+  sameSite: (env.NODE_ENV === "production" ? "none" : "lax") as "none" | "lax",
   path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
@@ -36,78 +36,67 @@ const sanitizeUser = (user: {
   isVerified: user.isVerified,
 });
 
+export const register = asyncHandler(async (req: Request, res: Response) => {
+  const parsed = registerSchema.safeParse(req.body);
 
-export const register = asyncHandler(
-  async (req: Request, res: Response) => {
-    const parsed = registerSchema.safeParse(req.body);
-
-    if (!parsed.success) {
-      throw new ApiError(
-        400,
-        "Invalid registration details",
-        parsed.error.flatten()
-      );
-    }
-
-    const user = await registerUser(parsed.data);
-
-    const token = generateAccessToken(user._id.toString());
-
-    setAuthCookie(res, token);
-
-    res.status(201).json({
-      success: true,
-      message: "Account created successfully",
-      data: {
-        user: sanitizeUser(user),
-      },
-    });
+  if (!parsed.success) {
+    throw new ApiError(
+      400,
+      "Invalid registration details",
+      parsed.error.flatten(),
+    );
   }
-);
 
-export const login = asyncHandler(
-  async (req: Request, res: Response) => {
-    const parsed = loginSchema.safeParse(req.body);
+  const user = await registerUser(parsed.data);
 
-    if (!parsed.success) {
-      throw new ApiError(
-        400,
-        "Invalid login details",
-        parsed.error.flatten()
-      );
-    }
+  const token = generateAccessToken(user._id.toString());
 
-    const user = await loginUser(parsed.data);
+  setAuthCookie(res, token);
 
-    const token = generateAccessToken(user._id.toString());
+  res.status(201).json({
+    success: true,
+    message: "Account created successfully",
+    data: {
+      user: sanitizeUser(user),
+    },
+  });
+});
 
-    setAuthCookie(res, token);
+export const login = asyncHandler(async (req: Request, res: Response) => {
+  const parsed = loginSchema.safeParse(req.body);
 
-    res.status(200).json({
-      success: true,
-      message: "Login successful",
-      data: {
-        user: sanitizeUser(user),
-      },
-    });
+  if (!parsed.success) {
+    throw new ApiError(400, "Invalid login details", parsed.error.flatten());
   }
-);
 
-export const logout = asyncHandler(
-  async (_req: Request, res: Response) => {
-    res.clearCookie(COOKIE_NAME, {
-      httpOnly: true,
-      secure: env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
+  const user = await loginUser(parsed.data);
 
-    res.status(200).json({
-      success: true,
-      message: "Logged out successfully",
-    });
-  }
-);
+  const token = generateAccessToken(user._id.toString());
+
+  setAuthCookie(res, token);
+
+  res.status(200).json({
+    success: true,
+    message: "Login successful",
+    data: {
+      user: sanitizeUser(user),
+    },
+  });
+});
+
+export const logout = asyncHandler(async (_req: Request, res: Response) => {
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+});
 
 export const getCurrentUser = asyncHandler(
   async (req: Request, res: Response) => {
@@ -127,5 +116,5 @@ export const getCurrentUser = asyncHandler(
         user: sanitizeUser(user),
       },
     });
-  }
+  },
 );
