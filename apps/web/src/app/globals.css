@@ -32,7 +32,7 @@ body {
   --color-primary-200: #c7d7ff;
   --color-primary-300: #a4bcff;
   --color-primary-400: #7c96ff;
-  --color-primary-500: #536dfe;
+  --color-primary-500: #00f;
   --color-primary-600: #3045f5;
   --color-primary-700: #1e2de1;
   --color-primary-800: #1e27b6;
@@ -182,4 +182,13 @@ body {
   --color-input-800: #1f2937;
   --color-input-900: #111827;
   --color-input-950: #030712;
+}
+
+@utility glass-header {
+  view-transition-name: site-header;
+  background-color: rgb(255 255 255 / 75%);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-color: rgb(0 0 0 / 8%);
+  box-shadow: 0 4px 24px rgb(0 0 0 / 3%);
 }
