@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import CurrentYear from "../common/CurrentYear";
 
 export default function AuthLayout({
   children,
@@ -61,7 +62,7 @@ export default function AuthLayout({
         </div>
 
         <p className="relative z-10 text-sm text-slate-500">
-          © {new Date().getFullYear()} AFS Desk, Inc. All rights reserved.
+          © <CurrentYear /> ViralLens, Inc. All rights reserved.
         </p>
       </section>
 

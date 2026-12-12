@@ -1,20 +1,19 @@
 import Link from "next/link";
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
   BrainCircuit,
   Check,
   FileSearch,
-  FileText,
   Layers3,
   MessageSquareText,
   ShieldCheck,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import Image from "next/image";
+
+import CurrentYear from "@/components/common/CurrentYear";
 
 const features = [
   {
@@ -84,108 +83,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
     <div className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary-500">
       <span className="h-2 w-2 bg-primary-500" />
       {children}
-    </div>
-  );
-}
-
-function ProductPreview() {
-  return (
-    <div className="relative mx-auto w-full max-w-5xl border border-neutral-200 bg-white p-2 shadow-2xl shadow-black/5">
-      <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center bg-black text-primary-300">
-            <Sparkles size={14} />
-          </div>
-          <span className="text-sm font-bold">ViralLens</span>
-          <span className="text-neutral-300">/</span>
-          <span className="text-xs text-neutral-500">Document workspace</span>
-        </div>
-        <div className="hidden items-center gap-2 sm:flex">
-          <span className="h-2 w-2 rounded-full bg-green-500" />
-          <span className="text-xs text-neutral-500">All changes saved</span>
-        </div>
-      </div>
-
-      <div className="grid min-h-97.5 md:grid-cols-[210px_1fr]">
-        <aside className="hidden border-r border-neutral-200 p-4 md:block">
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
-            Workspace
-          </p>
-          <div className="mb-6 flex items-center gap-2 bg-neutral-100 px-3 py-2 text-xs font-medium">
-            <FileText size={15} />
-            Documents
-          </div>
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
-            Your files
-          </p>
-          <div className="space-y-3 text-xs text-neutral-600">
-            <div className="flex items-center gap-2">
-              <FileText size={15} className="text-red-500" />
-              Employee Handbook.pdf
-            </div>
-            <div className="flex items-center gap-2">
-              <FileText size={15} className="text-red-500" />
-              Company Policy.pdf
-            </div>
-            <div className="flex items-center gap-2">
-              <FileText size={15} className="text-red-500" />
-              Project Guide.pdf
-            </div>
-          </div>
-        </aside>
-
-        <div className="flex flex-col p-4 sm:p-7">
-          <div className="mb-8">
-            <p className="mb-2 text-xs text-neutral-400">
-              Employee Handbook.pdf
-            </p>
-            <h3 className="text-xl font-semibold tracking-tight">
-              Document conversation
-            </h3>
-            <p className="mt-1 text-xs text-neutral-500">
-              Ask questions about your uploaded document.
-            </p>
-          </div>
-
-          <div className="mb-5 ml-auto max-w-[85%] bg-neutral-100 p-4 text-sm leading-6">
-            What is the company&apos;s software purchase approval process?
-          </div>
-
-          <div className="flex max-w-[95%] gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center bg-black text-primary-300">
-              <Sparkles size={16} />
-            </div>
-            <div className="text-sm leading-7 text-neutral-700">
-              <p className="mb-3">
-                According to the employee handbook, software purchases require a
-                security review before purchase.
-              </p>
-              <p className="mb-3">
-                However, the handbook does not clearly specify who approves
-                subscriptions above the stated software limit.
-              </p>
-              <div className="inline-flex items-center gap-2 border border-primary-300 bg-primary-50 px-3 py-2 text-xs font-medium text-neutral-800">
-                <BookOpen size={14} />
-                Source: Page 4
-                <ArrowUpRight size={13} />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-auto border border-neutral-200 p-3">
-            <div className="flex items-center gap-2 text-xs text-neutral-400">
-              <span>Ask a follow-up question...</span>
-              <div className="ml-auto flex h-8 w-8 items-center justify-center bg-black text-white">
-                <ArrowRight size={15} />
-              </div>
-            </div>
-          </div>
-          <p className="mt-3 text-center text-[10px] text-neutral-400">
-            AI-generated responses should always be verified against their
-            sources.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }
@@ -539,7 +436,7 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-col justify-between gap-4 pt-7 text-xs text-neutral-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} ViralLens. All rights reserved.</p>
+            <p>© <CurrentYear /> ViralLens. All rights reserved.</p>
             <p>Turn information into understanding.</p>
           </div>
         </div>
