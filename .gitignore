@@ -7,3 +7,6 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+apps/api/private-uploads/
+private-uploads/

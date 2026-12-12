@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
 import authRoutes from "./routes/auth.routes.js";
+import documentRoutes from "./routes/document.routes.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
 
 const app = express();
@@ -51,6 +52,7 @@ app.get("/api/health", (req, res) => {
 
 // Handle Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/documents", documentRoutes);
 
 // Handle not found routes
 app.use((_req, res) => {
