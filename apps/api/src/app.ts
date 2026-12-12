@@ -4,9 +4,12 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
+import chatRoutes from "./routes/chat.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import documentRoutes from "./routes/document.routes.js";
+import conversationRoutes from "./routes/conversation.routes.js";
 import { errorMiddleware } from "./middleware/error.middleware.js";
+
 
 const app = express();
 
@@ -53,6 +56,8 @@ app.get("/api/health", (req, res) => {
 // Handle Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/chat/conversations", conversationRoutes);
 
 // Handle not found routes
 app.use((_req, res) => {

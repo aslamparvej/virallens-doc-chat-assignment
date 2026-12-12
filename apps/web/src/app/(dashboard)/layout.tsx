@@ -1,13 +1,15 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import AuthGuard from "@/components/auth/AuthGuard";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <AuthGuard>
-      <DashboardShell>{children}</DashboardShell>
-    </AuthGuard>
+    <Suspense fallback={<div>Loading...</div>}>
+      <AuthGuard>
+        <DashboardShell>{children}</DashboardShell>
+      </AuthGuard>
+    </Suspense>
   );
 }

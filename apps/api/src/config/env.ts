@@ -17,6 +17,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
 
   JWT_EXPIRES_IN: z.string().default("7d"),
+
+  VOYAGE_API_KEY: z.string().min(1),
+
+  ANTHROPIC_API_KEY:z.string().min(1),
+  ANTHROPIC_MODEL: z.string().min(1),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

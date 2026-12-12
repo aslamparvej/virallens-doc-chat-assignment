@@ -1,16 +1,13 @@
-
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Search, FileText, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import DocumentUpload from "@/components/documents/DocumentUpload";
 import DocumentCard from "@/components/documents/DocumentCard";
 
-import {
-  documentService,
-  UserDocument,
-} from "@/services/document.service";
+import { documentService, UserDocument } from "@/services/document.service";
 
 export default function DocumentsPage() {
   const [documents, setDocuments] = useState<UserDocument[]>([]);
@@ -18,6 +15,8 @@ export default function DocumentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [replacingId, setReplacingId] = useState<string | null>(null);
+
+  const router = useRouter();
 
   const replaceInputRef = useRef<HTMLInputElement>(null);
 
@@ -27,9 +26,7 @@ export default function DocumentsPage() {
       const result = await documentService.getDocuments(search);
       setDocuments(result);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load documents"
-      );
+      setError(err instanceof Error ? err.message : "Failed to load documents");
     } finally {
       setLoading(false);
     }
@@ -46,7 +43,7 @@ export default function DocumentsPage() {
 
   const handleDelete = async (id: string) => {
     const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this document?"
+      "Are you sure you want to permanently delete this document?",
     );
 
     if (!confirmed) return;
@@ -54,12 +51,10 @@ export default function DocumentsPage() {
     try {
       await documentService.deleteDocument(id);
       setDocuments((previous) =>
-        previous.filter((document) => document._id !== id)
+        previous.filter((document) => document._id !== id),
       );
     } catch (err) {
-      alert(
-        err instanceof Error ? err.message : "Delete failed"
-      );
+      alert(err instanceof Error ? err.message : "Delete failed");
     }
   };
 
@@ -68,9 +63,7 @@ export default function DocumentsPage() {
     replaceInputRef.current?.click();
   };
 
-  const handleReplacementFile = async (
-    file?: File
-  ) => {
+  const handleReplacementFile = async (file?: File) => {
     if (!file || !replacingId) return;
 
     if (
@@ -85,9 +78,7 @@ export default function DocumentsPage() {
       await documentService.replaceDocument(replacingId, file);
       await loadDocuments();
     } catch (err) {
-      alert(
-        err instanceof Error ? err.message : "Replacement failed"
-      );
+      alert(err instanceof Error ? err.message : "Replacement failed");
     } finally {
       setReplacingId(null);
 
@@ -98,19 +89,18 @@ export default function DocumentsPage() {
   };
 
   const completedCount = documents.filter(
-    (document) => document.status === "completed"
+    (document) => document.status === "completed",
   ).length;
 
+  const handleOnChat = (documentId: string) => {
+     router.push(`/documents/${documentId}/chat`);
+  };
   return (
     <main className="min-h-screen bg-[#F8F9FC] px-5 py-8 md:px-10">
-
       <div className="mx-auto max-w-7xl">
-
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-primary-600">
-              Workspace
-            </p>
+            <p className="text-sm font-medium text-primary-600">Workspace</p>
 
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
               My Documents
@@ -133,11 +123,8 @@ export default function DocumentsPage() {
 
         <div className="mt-10">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Your library
-              </h2>
+              <h2 className="text-lg font-bold text-slate-900">Your library</h2>
 
               <p className="mt-1 text-sm text-slate-500">
                 {documents.length} documents found
@@ -161,7 +148,10 @@ export default function DocumentsPage() {
           </div>
 
           {error && (
-            <div role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-600">
+            <div
+              role="alert"
+              className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-600"
+            >
               {error}
               <button
                 type="button"
@@ -197,6 +187,7 @@ export default function DocumentsPage() {
                   document={document}
                   onDelete={handleDelete}
                   onReplace={handleReplace}
+                  onChat={handleOnChat}
                 />
               ))}
             </div>

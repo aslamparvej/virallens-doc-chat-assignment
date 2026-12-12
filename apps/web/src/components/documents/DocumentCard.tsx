@@ -14,13 +14,10 @@ interface Props {
   document: UserDocument;
   onDelete: (id: string) => void;
   onReplace: (id: string) => void;
+  onChat: (id: string) => void;
 }
 
-export default function DocumentCard({
-  document,
-  onDelete,
-  onReplace,
-}: Props) {
+export default function DocumentCard({ document, onDelete, onReplace, onChat }: Props) {
   const statusStyles = {
     completed: "bg-emerald-50 text-emerald-700",
     processing: "bg-blue-50 text-blue-700",
@@ -29,7 +26,7 @@ export default function DocumentCard({
   };
 
   const currentVersion = document.versions?.find(
-    (version) => version.version === document.currentVersion
+    (version) => version.version === document.currentVersion,
   );
 
   return (
@@ -54,8 +51,7 @@ export default function DocumentCard({
 
       <p className="mt-2 text-xs text-slate-500">
         {currentVersion?.pageCount ?? 0} pages
-        {" · "}
-        v{document.currentVersion}
+        {" · "}v{document.currentVersion}
         {" · "}
         {currentVersion
           ? `${(currentVersion.size / 1024 / 1024).toFixed(2)} MB`
@@ -81,6 +77,7 @@ export default function DocumentCard({
           type="button"
           disabled={document.status !== "completed"}
           className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary-600 px-3 py-2.5 text-xs font-semibold text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={()=> onChat(document._id)}
         >
           <MessageSquareText size={15} />
           Chat

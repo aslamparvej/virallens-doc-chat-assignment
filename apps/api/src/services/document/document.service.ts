@@ -1,4 +1,3 @@
-
 import fs from "fs/promises";
 import mongoose from "mongoose";
 
@@ -14,6 +13,7 @@ import {
 import { extractPdf } from "./pdf-extractor.service.js";
 
 import { ApiError } from "../../utils/ApiError.js";
+import { ingestDocumentVersion } from "../chunk-ingestion.service.js";
 
 interface UploadDocumentInput {
   userId: string;
@@ -42,18 +42,10 @@ export const processNewDocument = async ({
     });
 
     if (duplicate) {
-      throw new ApiError(
-        409,
-        "This document has already been uploaded"
-      );
+      throw new ApiError(409, "This document has already been uploaded");
     }
 
-    storageKey = await saveFile(
-      filePath,
-      userId,
-      documentId.toString(),
-      1
-    );
+    storageKey = await saveFile(filePath, userId, documentId.toString(), 1);
 
     const document = await DocumentModel.create({
       _id: documentId,
@@ -74,20 +66,20 @@ export const processNewDocument = async ({
       ],
     });
 
-    const fullPath = (
-      await import("./storage.service.js")
-    ).getFilePath(storageKey);
+    const fullPath = (await import("./storage.service.js")).getFilePath(
+      storageKey,
+    );
 
     const extracted = await extractPdf(fullPath);
 
     const nonEmptyPages = extracted.pages.filter(
-      (page) => page.content.length > 0
+      (page) => page.content.length > 0,
     );
 
     if (nonEmptyPages.length === 0) {
       throw new ApiError(
         422,
-        "No selectable text found. This PDF may require OCR."
+        "No selectable text found. This PDF may require OCR.",
       );
     }
 
@@ -99,9 +91,9 @@ export const processNewDocument = async ({
         pageNumber: page.pageNumber,
         content: page.content,
       })),
-      { ordered: true }
+      { ordered: true },
     );
-
+    await ingestDocumentVersion(userId, document._id.toString(), 1);
     document.status = "completed";
 
     document.versions[0].pageCount = extracted.pageCount;
@@ -123,10 +115,7 @@ export const processNewDocument = async ({
         userId,
       });
 
-      await deleteDocumentFiles(
-        userId,
-        documentId.toString()
-      );
+      await deleteDocumentFiles(userId, documentId.toString());
 
       await DocumentModel.deleteOne({
         _id: documentId,
@@ -140,10 +129,7 @@ export const processNewDocument = async ({
   }
 };
 
-export const getUserDocuments = async (
-  userId: string,
-  search?: string
-) => {
+export const getUserDocuments = async (userId: string, search?: string) => {
   const filter: Record<string, unknown> = { userId };
 
   if (search?.trim()) {
@@ -161,10 +147,7 @@ export const getUserDocuments = async (
   return documents;
 };
 
-export const getUserDocument = async (
-  userId: string,
-  documentId: string
-) => {
+export const getUserDocument = async (userId: string, documentId: string) => {
   if (!mongoose.Types.ObjectId.isValid(documentId)) {
     throw new ApiError(400, "Invalid document ID");
   }
@@ -183,7 +166,7 @@ export const getUserDocument = async (
 
 export const deleteUserDocument = async (
   userId: string,
-  documentId: string
+  documentId: string,
 ) => {
   if (!mongoose.Types.ObjectId.isValid(documentId)) {
     throw new ApiError(400, "Invalid document ID");
