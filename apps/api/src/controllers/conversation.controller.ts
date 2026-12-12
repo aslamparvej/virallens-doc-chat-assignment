@@ -10,6 +10,7 @@ import {
   deleteConversation,
 } from "../services/chat/conversation.service.js";
 import { streamConversationAnswer } from "../services/chat/chat-stream.service.js";
+import { getStringParam } from "../utils/params.js";
 
 const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/);
 
@@ -58,13 +59,14 @@ export const listConversationsController = asyncHandler(
 
 export const getMessagesController = asyncHandler(
   async (req: Request, res: Response) => {
+    const conversationId = getStringParam(req.params.conversationId);
     if (!objectIdSchema.safeParse(req.params.conversationId).success) {
       throw new ApiError(400, "Invalid conversation ID");
     }
 
     const result = await getConversationMessages(
       req.user!.id,
-      req.params.conversationId,
+      conversationId
     );
 
     res.json({
@@ -76,13 +78,14 @@ export const getMessagesController = asyncHandler(
 
 export const deleteConversationController = asyncHandler(
   async (req: Request, res: Response) => {
+    const conversationId = getStringParam(req.params.conversationId);
     if (!objectIdSchema.safeParse(req.params.conversationId).success) {
       throw new ApiError(400, "Invalid conversation ID");
     }
 
     await deleteConversation(
       req.user!.id,
-      req.params.conversationId,
+      conversationId,
     );
 
     res.json({
@@ -117,11 +120,11 @@ export const sendMessageController = asyncHandler(
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
     res.flushHeaders();
-
+    const conversationId = getStringParam(req.params.conversationId);
     try {
       await streamConversationAnswer(
         req.user!.id,
-        req.params.conversationId,
+        conversationId,
         parsed.data.content,
         res,
         controller.signal,

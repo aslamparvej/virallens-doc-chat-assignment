@@ -11,6 +11,7 @@ import {
 } from "../services/document/document.service.js";
 
 import { replaceDocument } from "../services/document/version.service.js";
+import { getStringParam } from "../utils/params.js";
 
 export const uploadDocument = asyncHandler(
   async (req: Request, res: Response) => {
@@ -57,9 +58,10 @@ export const listDocuments = asyncHandler(
 
 export const getDocument = asyncHandler(
   async (req: Request, res: Response) => {
+    const documentId = getStringParam(req.params.documentId);
     const document = await getUserDocument(
       req.user!.id,
-      req.params.documentId
+      documentId
     );
 
     res.status(200).json({
@@ -71,9 +73,10 @@ export const getDocument = asyncHandler(
 
 export const removeDocument = asyncHandler(
   async (req: Request, res: Response) => {
+    const documentId = getStringParam(req.params.documentId);
     await deleteUserDocument(
       req.user!.id,
-      req.params.documentId
+      documentId
     );
 
     res.status(200).json({
@@ -85,13 +88,14 @@ export const removeDocument = asyncHandler(
 
 export const updateDocument = asyncHandler(
   async (req: Request, res: Response) => {
+    const documentId = getStringParam(req.params.documentId);
     if (!req.file) {
       throw new ApiError(400, "Please upload a replacement PDF");
     }
 
     const document = await replaceDocument({
       userId: req.user!.id,
-      documentId: req.params.documentId,
+      documentId,
       filePath: req.file.path,
       originalName: req.file.originalname,
       size: req.file.size,
